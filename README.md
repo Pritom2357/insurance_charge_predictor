@@ -1,27 +1,42 @@
-# Insurance Charge Predictor
+# What will this person's medical insurance cost?
 
 ![Predicted against actual charges, next to the app](docs/cover.jpg)
 
-Estimates a person's yearly medical insurance charge from six facts about them: age, sex, BMI, number of children, smoking and region. A random forest and a gradient boosting model each make a guess, and a ridge regression learns how to blend the two.
+## The problem
 
-## Results
+Two people of the same age can face very different medical insurance charges. Which facts about a person drive the price, and how closely can we guess it?
 
-Scored on 268 people the model never saw during training (20% of 1,338):
+## The solution
 
-| Model | R² | Mean absolute error | RMSE |
-|---|---|---|---|
-| Linear regression (baseline) | 0.784 | $4,181 | $5,796 |
-| **Stacking: random forest + gradient boosting** | **0.879** | **$2,397** | **$4,340** |
+A small web app. You enter six facts: age, sex, body mass index (BMI), number of children, whether the person smokes, and region. It estimates the yearly charge.
 
-![Predicted vs actual charge](docs/results.png)
+![The app estimating a charge for a 40-year-old smoker](docs/app.jpg)
 
-Most people sit close to the line. The visible misses are a group of non-smokers whose real charges were far above the estimate. The six inputs don't seem to separate them from similar people, so I would look for better features before a bigger model.
+## The thinking behind it
 
-## The app
+- **Try several methods and keep the best.** I compared five, from a straight line through the data (linear regression) to groups of decision trees that vote or correct each other.
+- **Ask two experts instead of one.** The final model combines two of them. Each makes its own guess, and a third, simple model learns how much to trust each one.
+- **Test on strangers.** I hid 268 of the 1,338 people from the models and used only them for scoring.
 
-![Gradio app predicting a charge for a 40-year-old smoker](docs/app.jpg)
+## The results
 
-Same person, one change: a 40-year-old man with a BMI of 30, one child, living in the southeast is estimated at **$33,770** if he smokes and **$6,602** if he does not.
+| Model | Typical miss | How much of the price variation it explains |
+|---|---|---|
+| Straight line (linear regression) | $4,181 | 78% |
+| Random forest | $2,542 | 86% |
+| Vote of three models | $2,523 | 88% |
+| Gradient boosting | $2,430 | 88% |
+| **Two experts combined (stacking)** | **$2,397** | **88%** |
+
+**The final model's typical miss is 43% smaller than the straight line's.** Most of that comes from using decision trees at all. Combining two models adds only a little over gradient boosting alone.
+
+Smoking matters most in the example I tried. For a 40-year-old man with a BMI of 30 and one child, living in the southeast, the estimate is **$33,770** if he smokes and **$6,602** if he doesn't.
+
+![Predicted and actual charges](docs/results.png)
+
+Each dot is a person, and dots on the line are perfect guesses. The clear misses are some non-smokers whose real charges were far higher than the estimate. The six facts don't seem to explain them, so I would look for better facts before a bigger model.
+
+<sub>In technical terms: mean absolute error, R² 0.784 for linear regression and 0.879 for stacking, RMSE $5,796 and $4,340. Stacking of a random forest and gradient boosting with a ridge meta-model.</sub>
 
 ## Run it
 
@@ -50,4 +65,4 @@ python train.py                # retrain and overwrite the saved model
 | `train.py` | Builds and saves the pipeline |
 | `evaluate.py` | Held-out scores and the chart |
 | `app.py` | Gradio interface |
-| `ml_final_exam.ipynb` | The exploration this grew out of |
+| `ml_final_exam.ipynb` | The five-model comparison |
