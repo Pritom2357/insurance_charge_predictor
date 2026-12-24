@@ -1,4 +1,4 @@
-vcontourpy==1.3.3
+contourpy==1.3.3
 cycler==0.12.1
 fonttools==4.61.1
 joblib==1.5.3
@@ -16,3 +16,4 @@ seaborn==0.13.2
 six==1.17.0
 threadpoolctl==3.6.0
 tzdata==2025.3
+gradio

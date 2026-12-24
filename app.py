@@ -27,7 +27,7 @@ inputs = [
     gr.Radio(["male", "female"], label="Gender"),
     gr.Number(label="BMI", value=23),
     gr.Slider(0, 5, step=1, label="Number of Children"),
-    gr.Radio(["true", "false"], label="Smokes?"),
+    gr.Radio(["yes", "no"], label="Smokes?"),
     gr.Radio(["southeast", "southwest", "northwest", "northeast"], label="Region"),
 ]
 
